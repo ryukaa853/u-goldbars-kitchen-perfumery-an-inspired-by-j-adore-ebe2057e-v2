@@ -38,7 +38,12 @@ def recipe():
     for label, notes in (("base", BASE), ("heart", HEART), ("top", TOP)):
         assert {name for name, _ in notes} == EXPECTED[label], label
         assert all(drops > 0 for _, drops in notes), label
-    total = sum(d for _, d in BASE + HEART + TOP)
+    # Layer totals pin the 25/45/30 balance: a typo in any single drop
+    # count fails here instead of silently unbalancing the blend.
+    layer_totals = tuple(sum(d for _, d in notes)
+                         for notes in (BASE, HEART, TOP))
+    assert layer_totals == (15, 27, 18), layer_totals
+    total = sum(layer_totals)
     assert total == 60, total
     lines = [
         "Sunlit Pear & Jasmine — an original inspired-by blend (not "
